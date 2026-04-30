@@ -1,0 +1,17 @@
+<header class="app-topbar">
+  <div class="app-topbar-inner">
+    <a class="app-brand" href="/files/showcase/">
+      <span class="app-brand-badge">F</span>
+      <span class="app-brand-title">
+        <strong>FGO Files</strong>
+        <span>Enterprise media workspace</span>
+      </span>
+    </a>
+    <nav class="app-nav">
+      <a class="app-nav-link {% if nav_name == 'showcase' %}active{% endif %}" href="/files/showcase/">展示</a>
+      <a class="app-nav-link {% if nav_name == 'manage' %}active{% endif %}" href="/files/manage/">管理</a>
+      <a class="app-nav-link {% if nav_name == 'upload' %}active{% endif %}" href="/files/upload/">上传</a>
+      <a class="app-nav-link {% if nav_name == 'taxonomy' %}active{% endif %}" href="/files/taxonomy/">分类</a>
+    </nav>
+  </div>
+</header>

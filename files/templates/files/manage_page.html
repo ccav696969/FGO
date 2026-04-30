@@ -1,0 +1,102 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'files/app-shell.css' %}">
+  <link rel="stylesheet" href="{% static 'files/manage.css' %}">
+</head>
+<body class="app-body">
+  {% include "files/_nav.html" with nav_name="manage" %}
+
+  <div class="app-shell">
+    <main class="page-wrap">
+      <section class="panel-card">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">管理视图</h2>
+            <p class="panel-copy">筛选文件、切换视图并执行批量或单项操作。</p>
+          </div>
+          <div class="mode-switch">
+            <button id="listModeBtn" class="btn btn-primary" type="button">列表视图</button>
+            <button id="treeModeBtn" class="btn btn-outline-primary" type="button">树形视图</button>
+          </div>
+        </div>
+
+        <div class="row g-3 toolbar-grid">
+          <div class="col-12 col-xl-4">
+            <input class="form-control" id="searchInput" placeholder="搜索文件名、哈希、分类、标签或目录">
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <select id="sortBySelect" class="form-select">
+              <option value="created_time">按时间</option>
+              <option value="name">按名称</option>
+              <option value="size">按大小</option>
+            </select>
+          </div>
+          <div class="col-6 col-md-4 col-xl-2">
+            <select id="sortDirSelect" class="form-select">
+              <option value="desc">降序</option>
+              <option value="asc">升序</option>
+            </select>
+          </div>
+          <div class="col-12 col-md-4 col-xl-2 d-grid">
+            <button id="batchDownloadBtn" class="btn btn-outline-success" type="button">批量下载</button>
+          </div>
+          <div class="col-12 col-xl-2 d-grid">
+            <button id="refreshBtn" class="btn btn-outline-primary" type="button">刷新结果</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-card file-card">
+        <div id="listView">
+          <div class="file-list-head">
+            <label class="select-all-wrap">
+              <input type="checkbox" id="selectAllCb">
+              <span>全选当前页</span>
+            </label>
+            <div class="text-muted-soft small" id="paginationInfo"></div>
+          </div>
+          <div id="fileListBody" class="file-list">
+            <div class="surface-note text-center py-4">正在加载数据...</div>
+          </div>
+        </div>
+
+        <div id="treeView" class="d-none">
+          <div id="treeRoot" class="tree-root"></div>
+        </div>
+
+        <div id="listPager" class="list-pager">
+          <div class="surface-note small">当前列表支持预览、下载和视频 HLS 生成。</div>
+          <div class="pager-actions">
+            <button class="btn btn-outline-secondary" id="prevPageBtn" type="button">上一页</button>
+            <button class="btn btn-outline-secondary" id="nextPageBtn" type="button">下一页</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal fade" id="previewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="previewModalTitle">文件预览</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="previewModalError" class="text-danger mb-2" hidden></div>
+          <div id="previewModalBody" class="text-center"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{% static 'files/manage.js' %}"></script>
+</body>
+</html>

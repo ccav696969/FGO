@@ -1,0 +1,145 @@
+{% load static %}
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ page_title }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'files/app-shell.css' %}">
+  <link rel="stylesheet" href="{% static 'files/upload.css' %}">
+</head>
+<body class="app-body">
+  {% include "files/_nav.html" with nav_name="upload" %}
+
+  <div class="app-shell">
+    <main class="page-wrap">
+      <section class="panel-card upload-shell">
+        <div class="panel-head upload-head">
+          <div>
+            <h2 class="panel-title">上传任务</h2>
+            <p id="statusText" class="panel-copy">等待上传</p>
+          </div>
+          <div id="fileCountText" class="surface-note small">尚未选择文件</div>
+        </div>
+
+        <form id="csrfForm" method="post" class="d-none">{% csrf_token %}</form>
+        <input class="d-none" type="file" id="fileInput" multiple>
+        <input class="d-none" type="file" id="folderInput" webkitdirectory directory multiple>
+
+        <div class="upload-grid">
+          <section class="upload-main">
+            <div class="drop-zone" id="dropZone">
+              <div class="drop-icon">UP</div>
+              <div class="drop-title">拖拽文件或文件夹到这里</div>
+              <div class="drop-subtitle">也可以直接点击下方按钮，从本地选择文件或整个目录。</div>
+              <div class="drop-actions">
+                <button id="pickFilesBtn" type="button" class="btn btn-primary">选择文件</button>
+                <button id="pickFolderBtn" type="button" class="btn btn-outline-primary">选择文件夹</button>
+              </div>
+            </div>
+
+            <div class="metadata-grid">
+              <section class="metadata-card">
+                <div class="metadata-card-head">
+                  <div>
+                    <h3>归属目录</h3>
+                    <p>使用树形结构展开目录，按层级浏览并选择目标位置。</p>
+                  </div>
+                  <span id="selectedFolderLabel" class="selection-pill">根目录</span>
+                </div>
+                <div class="folder-browser-head">
+                  <div class="taxonomy-helper">点击左侧箭头展开或收起目录</div>
+                  <div class="folder-browser-actions">
+                    <button id="folderRootBtn" type="button" class="btn btn-outline-primary btn-sm">根目录</button>
+                  </div>
+                </div>
+                <input id="folderSearchInput" class="form-control" placeholder="搜索目录名称">
+                <select class="d-none" id="targetFolderSelect"><option value="">根目录</option></select>
+                <div id="folderTreeList" class="folder-tree-list"></div>
+              </section>
+
+              <section class="metadata-card">
+                <div class="metadata-card-head">
+                  <div>
+                    <h3>分类与标签</h3>
+                    <p>使用可视化芯片快速点选，已选项会集中展示，便于检查。</p>
+                  </div>
+                </div>
+
+                <div class="taxonomy-block">
+                  <div class="taxonomy-head">
+                    <span>分类</span>
+                    <div class="taxonomy-helper">与标签一致，支持快速多选</div>
+                  </div>
+                  <div id="selectedCategories" class="selection-group"></div>
+                  <select class="d-none" id="categorySelect" multiple size="4"></select>
+                  <div id="categoryChipList" class="chip-cloud"></div>
+                </div>
+
+                <div class="taxonomy-block">
+                  <div class="taxonomy-head">
+                    <span>标签</span>
+                    <input id="tagSearchInput" class="form-control form-control-sm taxonomy-search" placeholder="筛选标签">
+                  </div>
+                  <div id="selectedTags" class="selection-group"></div>
+                  <select class="d-none" id="tagSelect" multiple size="4"></select>
+                  <div id="tagChipList" class="chip-cloud tag-cloud"></div>
+                </div>
+              </section>
+            </div>
+
+            <section class="metadata-card metadata-form-card">
+              <div class="metadata-card-head">
+                <div>
+                  <h3>补充信息</h3>
+                  <p>这些信息会和文件一起入库，方便后续检索、管理和展示。</p>
+                </div>
+              </div>
+              <div class="row g-3">
+                <div class="col-12 col-md-6">
+                  <label class="form-label" for="albumInput">Album</label>
+                  <input class="form-control" id="albumInput" placeholder="输入专辑、系列或项目名称">
+                </div>
+                <div class="col-12 col-md-6">
+                  <label class="form-label" for="subjectInput">Subject</label>
+                  <input class="form-control" id="subjectInput" placeholder="输入主题、用途或简短描述">
+                </div>
+              </div>
+            </section>
+          </section>
+
+          <aside class="upload-side">
+            <section class="metadata-card upload-side-card">
+              <div class="metadata-card-head">
+                <div>
+                  <h3>上传进度</h3>
+                  <p>上传完成后会自动写入元数据、分类和加密缩略图。</p>
+                </div>
+              </div>
+              <div class="progress mt-2">
+                <div id="progressBar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+              </div>
+              <div id="errorText" class="text-danger small mt-3"></div>
+              <button id="uploadBtn" class="btn btn-primary w-100 mt-3" type="button">开始上传</button>
+            </section>
+
+            <section class="metadata-card upload-side-card">
+              <div class="metadata-card-head">
+                <div>
+                  <h3>任务回执</h3>
+                  <p>每个文件的上传结果都会出现在这里。</p>
+                </div>
+              </div>
+              <div class="status-list" id="statusList"></div>
+            </section>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="{% static 'files/blake3-loader.js' %}"></script>
+  <script src="{% static 'files/upload.js' %}"></script>
+</body>
+</html>
